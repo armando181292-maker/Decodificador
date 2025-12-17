@@ -30,8 +30,19 @@ export const Converter: React.FC = () => {
 
     try {
       // Use BigInt for arbitrary precision conversion
-      const decimal = BigInt('0x' + cleanInput).toString();
-      setDecimalOutput(decimal);
+      const val = BigInt('0x' + cleanInput);
+      
+      // Range check: 0x3E7 (999) to 0x2329 (9001)
+      const min = BigInt(0x3E7);
+      const max = BigInt(0x2329);
+
+      if (val < min || val > max) {
+        setError(" CLAVE Fuera de Rango valido ");
+        setDecimalOutput('---');
+        return;
+      }
+      
+      setDecimalOutput(val.toString());
       setError(null);
     } catch (err) {
       setError("Error en el cálculo. Verifica el formato.");
@@ -50,6 +61,7 @@ export const Converter: React.FC = () => {
   const clearAll = () => {
     setHexInput('');
     setDecimalOutput('');
+    setError(null);
   };
 
   return (
@@ -79,12 +91,11 @@ export const Converter: React.FC = () => {
               Entrada: CLAVE
             </label>
             <div className="relative">
-              {/* Removed absolute positioned div with pl-4 */}
               <input
                 type="text"
                 value={hexInput}
                 onChange={(e) => setHexInput(e.target.value)}
-                placeholder="A1B2..."
+                placeholder="Ingrese Clave"
                 className={`w-full bg-slate-950 text-white font-mono text-xl md:text-2xl px-4 py-4 rounded-xl border-2 transition-all duration-200 focus:outline-none ${error ? 'border-red-500/50 focus:border-red-500' : 'border-slate-800 focus:border-cyan-500/50 focus:shadow-[0_0_20px_rgba(6,182,212,0.1)]'}`}
                 spellCheck={false}
               />
